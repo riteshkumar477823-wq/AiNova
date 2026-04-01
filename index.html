@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceNova AI — Portrait Intelligence</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, Arial, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(99,102,241,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(236,72,153,.16), transparent 30%),
+        linear-gradient(135deg, #0f172a, #111827, #1e1b4b);
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      width: 100%;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(14px);
+      background: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: .4px;
+    }
+
+    .logo span {
+      color: #a78bfa;
+    }
+
+    .nav-badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      font-size: .85rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 50px 20px 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .hero-left h1 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.05;
+      margin-bottom: 16px;
+      font-weight: 900;
+    }
+
+    .hero-left h1 span {
+      background: linear-gradient(90deg, #c084fc, #f472b6, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-left p {
+      color: #cbd5e1;
+      font-size: 1.03rem;
+      line-height: 1.8;
+      max-width: 650px;
+      margin-bottom: 26px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: .25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: white;
+      box-shadow: 0 14px 30px rgba(139,92,246,.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .hero-right {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+      backdrop-filter: blur(16px);
+    }
+
+    .dashboard-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 120px;
+    }
+
+    .card h3 {
+      font-size: .95rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .big-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .small {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: .9rem;
+    }
+
+    .features {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px 30px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .feature-box {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 22px;
+      padding: 18px;
+      color: #e2e8f0;
+    }
+
+    .feature-box h4 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .feature-box p {
+      font-size: .92rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .main-panel {
+      max-width: 920px;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+
+    .uploader {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.25);
+      backdrop-filter: blur(18px);
+    }
+
+    .uploader h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .uploader p {
+      color: #94a3b8;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .upload-box {
+      border: 2px dashed rgba(255,255,255,.18);
+      border-radius: 22px;
+      padding: 26px;
+      text-align: center;
+      background: rgba(255,255,255,.03);
+    }
+
+    .custom-file-upload {
+      display: inline-block;
+      padding: 13px 22px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: white;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    #photoInput { display: none; }
+
+    .preview-wrapper {
+      display: none;
+      margin-top: 18px;
+      animation: fadeIn .4s ease;
+    }
+
+    .preview-wrapper img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+
+    .file-name {
+      margin-top: 10px;
+      color: #cbd5e1;
+      font-size: .92rem;
+    }
+
+    .process-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #06b6d4);
+      color: white;
+      box-shadow: 0 14px 28px rgba(34,197,94,.18);
+    }
+
+    .process-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .scanner-section {
+      display: none;
+      margin-top: 24px;
+      animation: fadeIn .5s ease;
+    }
+
+    .scanner-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+    }
+
+    .scan-box, .metric-panel {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .scan-box h3, .metric-panel h3 {
+      margin-bottom: 14px;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .stage-heading {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .stage-desc {
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: .95rem;
+      min-height: 80px;
+    }
+
+    .metric-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric {
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    .metric span {
+      color: #94a3b8;
+      font-size: .84rem;
+    }
+
+    .progress-wrap {
+      margin-top: 18px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #cbd5e1;
+      font-size: .92rem;
+    }
+
+    .bar {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899, #06b6d4);
+      transition: width .6s ease;
+    }
+
+    .result-section {
+      display: none;
+      text-align: center;
+      animation: reveal .7s ease;
+      margin-top: 24px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 26px;
+      padding: 24px;
+    }
+
+    .result-section h2 {
+      font-size: 2.4rem;
+      color: #ff4d6d;
+      margin-bottom: 12px;
+    }
+
+    .prank-image {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 22px;
+      margin-top: 12px;
+      box-shadow: 0 16px 34px rgba(0,0,0,.28);
+    }
+
+    .prank-text {
+      margin-top: 18px;
+      color: #f8fafc;
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .laugh {
+      margin-top: 12px;
+      font-size: 1.4rem;
+    }
+
+    .try-btn {
+      margin-top: 22px;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .flash.active {
+      animation: flashBang .35s ease;
+    }
+
+    @keyframes flashBang {
+      0% { opacity: 0; }
+      25% { opacity: .96; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes reveal {
+      0% { transform: scale(.78) rotate(-2deg); opacity: 0; }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .hero, .scanner-grid, .features {
+        grid-template-columns: 1fr;
+      }
+
+      .features {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-left h1 {
+        font-size: 2.2rem;
+      }
+
+      .uploader {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flash" id="flash"></div>
+
+  <div class="navbar">
+    <div class="logo">Face<span>Nova</span> AI</div>
+    <div class="nav-badge">v4.9 Portrait Intelligence</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-left">
+      <h1>Turn your selfie into a <span>studio-grade AI portrait</span></h1>
+      <p>
+        FaceNova AI simulates cinematic portrait enhancement, face glow mapping,
+        symmetry balancing, and premium aesthetic analysis in one intelligent pipeline.
+      </p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="document.getElementById('uploader').scrollIntoView({behavior:'smooth'})">Try Demo</button>
+        <button class="btn btn-secondary">Explore Features</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="dashboard-preview">
+        <div class="card">
+          <h3>Portrait Accuracy</h3>
+          <div class="big-num">99.2%</div>
+          <div class="small">Deep facial structure match</div>
+        </div>
+        <div class="card">
+          <h3>Glow Calibration</h3>
+          <div class="big-num">4.8x</div>
+          <div class="small">Studio skin enhancement</div>
+        </div>
+        <div class="card">
+          <h3>Face Scan Nodes</h3>
+          <div class="big-num">1,284</div>
+          <div class="small">Symmetry detection points</div>
+        </div>
+        <div class="card">
+          <h3>AI Portrait Time</h3>
+          <div class="big-num">60s</div>
+          <div class="small">Premium render simulation</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-box">
+      <h4>AI Face Mapping</h4>
+      <p>Detects face geometry, contour balance, and portrait harmony.</p>
+    </div>
+    <div class="feature-box">
+      <h4>Glow Engine</h4>
+      <p>Simulates premium lighting and glamour-enhancement layers.</p>
+    </div>
+    <div class="feature-box">
+      <h4>Symmetry Analysis</h4>
+      <p>Compares visual proportions against cinematic beauty models.</p>
+    </div>
+    <div class="feature-box">
+      <h4>Portrait Synthesis</h4>
+      <p>Generates a polished, studio-inspired AI transformation preview.</p>
+    </div>
+  </section>
+
+  <section class="main-panel" id="uploader">
+    <div class="uploader">
+      <h2>Upload your portrait</h2>
+      <p>Use the demo pipeline below to simulate a premium AI portrait analysis.</p>
+
+      <div class="upload-box">
+        <label for="photoInput" class="custom-file-upload">📸 Upload or Take Photo</label>
+        <input type="file" id="photoInput" accept="image/*" capture="user">
+
+        <div class="preview-wrapper" id="previewWrapper">
+          <img id="previewImage" src="" alt="Preview">
+          <p class="file-name" id="fileName"></p>
+        </div>
+      </div>
+
+      <button class="process-btn" id="processButton">✨ Run AI Portrait Demo</button>
+
+      <div class="scanner-section" id="scannerSection">
+        <div class="scanner-grid">
+          <div class="scan-box">
+            <h3>AI Analysis Stage</h3>
+            <div class="stage-heading" id="stageHeading">Initializing portrait engine...</div>
+            <div class="stage-desc" id="stageDesc">
+              Preparing aesthetic simulation modules and portrait intelligence layers.
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span id="progressText">Starting analysis...</span>
+                <span id="progressPercent">0%</span>
+              </div>
+              <div class="bar">
+                <div class="bar-fill" id="barFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-panel">
+            <h3>Live Metrics</h3>
+            <div class="metric-list">
+              <div class="metric"><strong id="metric1">0%</strong><span>Face Match</span></div>
+              <div class="metric"><strong id="metric2">0%</strong><span>Beauty AI</span></div>
+              <div class="metric"><strong id="metric3">0%</strong><span>Glow Level</span></div>
+              <div class="metric"><strong id="metric4">0%</strong><span>Confidence</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-section" id="resultSection">
+        <h2>APRIL FOOL 😭🐒</h2>
+        <img
+          src="https://image2url.com/r2/default/images/1775040436902-636d450c-7795-4beb-ab8f-fcf192a666e0.jpg"
+          alt="Funny monkey prank"
+          class="prank-image"
+        />
+        <p class="prank-text">
+          The AI has completed its final portrait synthesis...<br>
+          and revealed your <b>ultimate premium form</b>.
+        </p>
+        <div class="laugh">HAHAHAHA 💀</div>
+        <button class="try-btn" id="tryAgainButton">Run Again</button>
+      </div>
+    </div>
+  </section>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const photoInput = document.getElementById("photoInput");
+  const previewWrapper = document.getElementById("previewWrapper");
+  const previewImage = document.getElementById("previewImage");
+  const fileName = document.getElementById("fileName");
+
+  const processButton = document.getElementById("processButton");
+  const scannerSection = document.getElementById("scannerSection");
+  const resultSection = document.getElementById("resultSection");
+  const tryAgainButton = document.getElementById("tryAgainButton");
+
+  const stageHeading = document.getElementById("stageHeading");
+  const stageDesc = document.getElementById("stageDesc");
+  const progressText = document.getElementById("progressText");
+  const progressPercent = document.getElementById("progressPercent");
+  const barFill = document.getElementById("barFill");
+  const flash = document.getElementById("flash");
+
+  const metric1 = document.getElementById("metric1");
+  const metric2 = document.getElementById("metric2");
+  const metric3 = document.getElementById("metric3");
+  const metric4 = document.getElementById("metric4");
+
+  // Preview uploaded image
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        previewImage.src = e.target.result;
+        previewWrapper.style.display = "block";
+        fileName.textContent = "Selected: " + file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Fake AI stages
+  const stages = [
+    {
+      percent: 4,
+      heading: "Initializing portrait engine...",
+      desc: "Preparing aesthetic simulation modules and portrait intelligence layers.",
+      label: "Booting FaceNova core...",
+      metrics: [7, 5, 3, 6]
+    },
+    {
+      percent: 10,
+      heading: "Image quality inspection",
+      desc: "Evaluating contrast, facial visibility, and portrait framing.",
+      label: "Inspecting image quality...",
+      metrics: [14, 10, 8, 12]
+    },
+    {
+      percent: 16,
+      heading: "Face detection complete",
+      desc: "Detected eyes, jawline, lips, nose bridge, and contour symmetry.",
+      label: "Mapping facial geometry...",
+      metrics: [21, 18, 12, 19]
+    },
+    {
+      percent: 23,
+      heading: "Contour structure analysis",
+      desc: "Measuring face harmony and cinematic angle compatibility.",
+      label: "Analyzing face balance...",
+      metrics: [29, 24, 18, 26]
+    },
+    {
+      percent: 31,
+      heading: "Skin glow simulation",
+      desc: "Applying virtual studio lighting and skin texture refinement.",
+      label: "Enhancing skin glow...",
+      metrics: [37, 31, 28, 34]
+    },
+    {
+      percent: 39,
+      heading: "Beauty pattern modeling",
+      desc: "Comparing portrait with high-aesthetic visual datasets.",
+      label: "Running beauty model...",
+      metrics: [44, 40, 35, 42]
+    },
+    {
+      percent: 47,
+      heading: "Premium portrait pass",
+      desc: "Generating glamour enhancement layers and cinematic finish maps.",
+      label: "Applying premium pass...",
+      metrics: [53, 49, 43, 51]
+    },
+    {
+      percent: 56,
+      heading: "Attractiveness AI refinement",
+      desc: "Optimizing facial confidence output and glamour realism.",
+      label: "Refining portrait output...",
+      metrics: [61, 58, 51, 60]
+    },
+    {
+      percent: 65,
+      heading: "Deep symmetry engine",
+      desc: "Cross-checking facial proportions with premium portrait balance.",
+      label: "Balancing symmetry...",
+      metrics: [69, 67, 59, 68]
+    },
+    {
+      percent: 73,
+      heading: "Aesthetic confidence pass",
+      desc: "Calculating portrait confidence and enhancement consistency.",
+      label: "Validating confidence...",
+      metrics: [76, 74, 66, 77]
+    },
+    {
+      percent: 81,
+      heading: "Render preparation",
+      desc: "Constructing final portrait transformation preview layers.",
+      label: "Preparing render...",
+      metrics: [83, 82, 73, 84]
+    },
+    {
+      percent: 89,
+      heading: "Portrait synthesis",
+      desc: "Combining face glow, balance, and premium beauty overlays.",
+      label: "Synthesizing final output...",
+      metrics: [89, 90, 81, 91]
+    },
+    {
+      percent: 95,
+      heading: "Final realism check",
+      desc: "Verifying portrait realism and aesthetic consistency.",
+      label: "Running realism check...",
+      metrics: [95, 95, 89, 96]
+    },
+    {
+      percent: 100,
+      heading: "AI match found!",
+      desc: "Premium portrait simulation complete. Preparing reveal...",
+      label: "Finalizing reveal...",
+      metrics: [99, 99, 99, 99]
+    }
+  ];
+
+  function updateStage(stage) {
+    stageHeading.textContent = stage.heading;
+    stageDesc.textContent = stage.desc;
+    progressText.textContent = stage.label;
+    progressPercent.textContent = stage.percent + "%";
+    barFill.style.width = stage.percent + "%";
+
+    metric1.textContent = stage.metrics[0] + "%";
+    metric2.textContent = stage.metrics[1] + "%";
+    metric3.textContent = stage.metrics[2] + "%";
+    metric4.textContent = stage.metrics[3] + "%";
+  }
+
+  // Start fake AI process
+  processButton.addEventListener("click", () => {
+    if (photoInput.files.length === 0) {
+      alert("Please upload a photo first!");
+      return;
+    }
+
+    processButton.disabled = true;
+    scannerSection.style.display = "block";
+    resultSection.style.display = "none";
+
+    stages.forEach((stage, index) => {
+      setTimeout(() => {
+        updateStage(stage);
+      }, index * 4300);
+    });
+
+    // Final reveal after 60 sec
+    setTimeout(() => {
+      if (flash) {
+        flash.classList.add("active");
+      }
+
+      setTimeout(() => {
+        resultSection.style.display = "block";
+        if (flash) {
+          flash.classList.remove("active");
+        }
+        processButton.disabled = false;
+        resultSection.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 250);
+    }, 60000);
+  });
+
+  // Reset everything
+  tryAgainButton.addEventListener("click", () => {
+    resultSection.style.display = "none";
+    scannerSection.style.display = "none";
+    previewWrapper.style.display = "none";
+    photoInput.value = "";
+
+    barFill.style.width = "0%";
+    progressText.textContent = "Starting analysis...";
+    progressPercent.textContent = "0%";
+    stageHeading.textContent = "Initializing portrait engine...";
+    stageDesc.textContent = "Preparing aesthetic simulation modules and portrait intelligence layers.";
+    metric1.textContent = "0%";
+    metric2.textContent = "0%";
+    metric3.textContent = "0%";
+    metric4.textContent = "0%";
+
+    processButton.disabled = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+</script>
+</body>
+</html>
